@@ -31,6 +31,7 @@ import { LmsStudentService } from './lms/add.student.service';
 import { MailService } from './mail/mail.service';
 import { MailModule } from './mail/mail.module';
 import { HrisApiModule } from './common/http/hris-api.module';
+import { LmsTopicService } from './common/http/lms.topic.service';
 
 @Module({
   imports: [
@@ -68,7 +69,8 @@ import { HrisApiModule } from './common/http/hris-api.module';
     LmsRouteService,
     LmsCourseService,
     LmsStudentService,
-    MailService
+    MailService,
+    LmsTopicService
   ],
 })
 export class AppModule { }

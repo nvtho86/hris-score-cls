@@ -5,6 +5,7 @@ import { hrisDb } from '../database/hris.db';
 import { v4 as uuid } from 'uuid';
 import axios from 'axios';
 import { HrisApiService } from '../common/http/hris-api.service';
+import { LmsTopicService } from '../common/http/lms.topic.service';
 
 
 @Injectable()
@@ -14,8 +15,11 @@ export class HrisPoller implements OnModuleInit {
   }
 
   constructor(
-    private readonly producer: KafkaProducer, 
-    private readonly hrisApiService: HrisApiService,) { }
+    private readonly producer: KafkaProducer,
+    private readonly hrisApiService: HrisApiService,
+    private readonly lmsTopicService: LmsTopicService,
+  ) { }
+
 
   @Cron('*/30 * 18 * * *') // chạy 30s 1 lần
   async poll() {
@@ -85,41 +89,83 @@ export class HrisPoller implements OnModuleInit {
   @Cron('*/60 * * * * *') // chạy 30s 1 lần , 
   // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   async pollCourse() {
+
+
+    const typeId = 2; // Thay bằng TypeId thực tế trên CLS
+
     // 1. Call API HRIS
-     const response = await this.hrisApiService.post(
+    const response = await this.hrisApiService.post(
       '/WebApi/api/Ext/GetListTraineeExternal',
       null,
     );
 
-    // 2. Lấy danh sách dữ liệu
-    const data = response.Result || [];
+    // 2. Lấy danh sách dữ liệu HRIS
+    const data = response?.Result || [];
 
+    // 3. Lấy danh sách Topic từ CLS
+    const topicResponse = await this.lmsTopicService.getCommonTopic(
+      typeId,
+      'name_asc',
+    );
+
+    // 4. Tạo Map Topic theo tên
+    const topics = topicResponse?.Result || [];
+
+     console.log('===============topics===============')
+    console.log(topicResponse)
+    console.log('===============topics===============')
+    const normalizeName = (value: string): string =>
+      (value || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+
+    const topicMap = new Map<string, number>();
+
+    topics.forEach((topic: any) => {
+      const name = normalizeName(topic.Name);
+
+      if (name && topic.Id != null) {
+        topicMap.set(name, Number(topic.Id));
+      }
+    });
     
 
-    // 3. Mapping và grouping dữ liệu theo ClassCode
+    // 5. Mapping và grouping dữ liệu theo ClassCode
     const courseMap = new Map<string, any>();
 
     data.forEach((item: any) => {
-      const classCode = item.ClassCode;
+      const classCode = item.ClassCode?.trim();
 
       if (!classCode) return;
 
+      // Đối chiếu SubjectModuleName HRIS với Topic CLS
+      const subjectModuleName = normalizeName(item.SubjectModuleName);
+
+      const matchedTopicId = topicMap.get(subjectModuleName);
+
+     
+
+      // Khởi tạo khóa học nếu chưa tồn tại
       if (!courseMap.has(classCode)) {
         courseMap.set(classCode, {
           about: item.ClassName || item.About || '',
           code: classCode,
           formOfStudy: Number(item.TrainFormType) || 0,
-          name: item.ClassName,
+          name: item.ClassName || '',
           tag: item.Tag || '',
           thumbnail: item.Thumbnail || '',
-          topicId: item.TopicId ?? 386,
+
+          // Ưu tiên TopicId tìm được từ CLS
+          topicId: matchedTopicId ?? item.TopicId ?? 0,
+
           videoUrl: item.VideoUrl || '',
           credit: item.Credit ?? 0,
           users: [],
         });
       }
 
-      // 4. Gom danh sách học viên theo khóa học
+      // 6. Gom danh sách học viên theo khóa học
       const course = courseMap.get(classCode);
 
       if (item.Email) {
@@ -132,18 +178,19 @@ export class HrisPoller implements OnModuleInit {
       }
     });
 
-    // 3. Convert Map thành Array
-    const uniqueCourses = [...courseMap.values()];
+    // 7. Convert Map thành Array
+    const uniqueCourses = Array.from(courseMap.values());
 
+    // 8. Emit Kafka Event
+    // await this.producer.emit('hris.course.updated', {
+    //   event_id: uuid(),
+    //   event_type: 'COURSE_UPDATED',
+    //   source: 'HRIS',
+    //   tenant_id: 'tenant_02',
+    //   occurred_at: new Date().toISOString(),
+    //   payload: uniqueCourses,
+    // });
 
-    await this.producer.emit('hris.course.updated', {
-      event_id: uuid(),
-      event_type: 'COURSE_UPDATED',
-      source: 'HRIS',
-      tenant_id: 'tenant_02',
-      occurred_at: new Date().toISOString(),
-      payload: uniqueCourses,
-    });
   }
 
   // @Cron('*/30 * * * * *') // chạy 30s 1 lần , 
@@ -152,7 +199,7 @@ export class HrisPoller implements OnModuleInit {
   async pollRouteCLS() {
 
     // 1. Call API HRIS
-     const response = await this.hrisApiService.post(
+    const response = await this.hrisApiService.post(
       '/DataApi/api/Ext/GetListTraineeExternal',
       null,
     );

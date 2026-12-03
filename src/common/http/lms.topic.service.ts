@@ -2,10 +2,10 @@ import axios from 'axios';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
-export class LmsService {
-  private readonly logger = new Logger(LmsService.name);
+export class LmsTopicService {
+  private readonly logger = new Logger(LmsTopicService.name);
 
-  private readonly baseUrl = process.env.CLOUDLMS_API_URL;
+  private readonly baseUrl = process.env.DOMAIN_CLS_TEST;
   private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY;
 
   /**
@@ -40,7 +40,7 @@ export class LmsService {
       this.logger.log(
         `Get Common Topic successfully - typeId: ${typeId}`,
       );
-
+    
       return response.data;
 
     } catch (error) {
