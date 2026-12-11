@@ -1,14 +1,52 @@
-import { Injectable ,Logger} from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 import { LmsStudentService } from './add.student.service';
 
 @Injectable()
 export class LmsCourseService {
   private readonly logger = new Logger(LmsStudentService.name);
+  private readonly baseUrl = process.env.DOMAIN_CLS_TEST;
+  private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY;
   constructor(
-          private readonly lmsStudentService: LmsStudentService,
-      ) { }
+    private readonly lmsStudentService: LmsStudentService,
+  ) { }
 
+  /**
+     * 1. Kiểm tra khóa học đã tồn tại trên CLS chưa.
+     */
+  async findCourseByCode(code: string): Promise<any | null> {
+    try {
+      // TODO: Thay bằng API thực tế của CLS
+      // API này cần hỗ trợ tìm khóa học theo code.
+      const response = await axios.get(
+        `${this.baseUrl}/api/HRM/course/get-list`,
+        {
+          params: {
+            secretKey: this.secretKey,
+            code,
+          },
+          timeout: 30000,
+        },
+      );
+
+      const courses = response.data?.Result || [];
+
+      return courses.find(
+        (course: any) =>
+          course.Code?.trim().toLowerCase() ===
+          code.trim().toLowerCase(),
+      ) || null;
+
+    } catch (error) {
+      this.logger.error(
+        `Check course failed: ${code}`,
+        error.response?.data || error.message,
+      );
+
+      // Không được coi lỗi API là khóa học chưa tồn tại.
+      throw error;
+    }
+  }
 
   async upsertCourse(payload: any) {
     try {
@@ -21,10 +59,10 @@ export class LmsCourseService {
         name: payload.name,
         tag: payload.tag,
         thumbnail: payload.thumbnail,
-        topicId: payload.topicId,
+        // topicId: payload.topicId,
         videoUrl: payload.videoUrl,
         credit: payload.credit,
-        users:payload.users
+        users: payload.users
       };
 
       console.log(
@@ -46,7 +84,7 @@ export class LmsCourseService {
 
       console.log('✅ course Response:', response.data);
 
-       // 2. Get CourseId from CLS response
+      // 2. Get CourseId from CLS response
       const courseId = response.data?.data;
       console.log('✅ course courseId:', courseId);
 

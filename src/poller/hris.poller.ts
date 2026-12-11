@@ -111,7 +111,7 @@ export class HrisPoller implements OnModuleInit {
     // 4. Tạo Map Topic theo tên
     const topics = topicResponse?.Result || [];
 
-     console.log('===============topics===============')
+    console.log('===============topics===============')
     console.log(topicResponse)
     console.log('===============topics===============')
     const normalizeName = (value: string): string =>
@@ -157,7 +157,7 @@ export class HrisPoller implements OnModuleInit {
           thumbnail: item.Thumbnail || '',
 
           // Ưu tiên TopicId tìm được từ CLS
-          topicId: matchedTopicId ?? item.TopicId ?? 0,
+          // topicId: matchedTopicId ?? item.TopicId ?? 0,
 
           videoUrl: item.VideoUrl || '',
           credit: item.Credit ?? 0,
@@ -182,14 +182,14 @@ export class HrisPoller implements OnModuleInit {
     const uniqueCourses = Array.from(courseMap.values());
 
     // 8. Emit Kafka Event
-    // await this.producer.emit('hris.course.updated', {
-    //   event_id: uuid(),
-    //   event_type: 'COURSE_UPDATED',
-    //   source: 'HRIS',
-    //   tenant_id: 'tenant_02',
-    //   occurred_at: new Date().toISOString(),
-    //   payload: uniqueCourses,
-    // });
+    await this.producer.emit('hris.course.updated', {
+      event_id: uuid(),
+      event_type: 'COURSE_UPDATED',
+      source: 'HRIS',
+      tenant_id: 'tenant_02',
+      occurred_at: new Date().toISOString(),
+      payload: uniqueCourses,
+    });
 
   }
 
