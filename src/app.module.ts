@@ -32,6 +32,7 @@ import { MailService } from './mail/mail.service';
 import { MailModule } from './mail/mail.module';
 import { HrisApiModule } from './common/http/hris-api.module';
 import { LmsTopicService } from './common/http/lms.topic.service';
+import { HrisIntegrationModule } from './modules/cls-hris/hris-integration.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { LmsTopicService } from './common/http/lms.topic.service';
     TrainingModule,
     MailModule,
     HrisApiModule,
+    HrisIntegrationModule,
     ScheduleModule.forRoot(), // ✅ CHỈ MODULE
     ClientsModule.register([
       {
