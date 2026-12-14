@@ -38,9 +38,7 @@ export class LmsStudentService {
         courseId,
         listEmail: emails,
       };
-      console.log("================LmsStudentService===================")
-      console.log(payload)
-      console.log("================LmsStudentService===================")
+      
       // 3. Call CLS API
       const response = await axios.post(
         `${this.baseUrl}/api/HRM/course/add-list-user`,

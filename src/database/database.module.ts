@@ -11,9 +11,6 @@ import { UserOrganization } from '../user-organization/user-organization.entity'
 import { UserTraining } from '../user-trainings/user-training.entity';
 import * as dotenv from 'dotenv';
 dotenv.config();
-console.log('----------------------------------------------')
-console.log(process.env.DB_HOST_HRIS)
-console.log('----------------------------------------------')
 @Module({
   imports: [
     TypeOrmModule.forRoot({

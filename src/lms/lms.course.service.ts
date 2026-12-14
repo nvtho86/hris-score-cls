@@ -48,44 +48,83 @@ export class LmsCourseService {
     }
   }
 
+  /**
+   * 2. Tạo khóa học trên CLS.
+   */
+  async createCourse(payload: any): Promise<any> {
+    const clsPayload = {
+      secretKey: this.secretKey,
+      about: payload.about,
+      code: payload.code,
+      formOfStudy: payload.formOfStudy,
+      name: payload.name,
+      tag: payload.tag,
+      thumbnail: payload.thumbnail,
+      videoUrl: payload.videoUrl,
+      credit: payload.credit,
+      users: payload.users,
+    };
+
+    this.logger.log(
+      `Creating course: ${payload.code}`,
+    );
+
+    const response = await axios.post(
+      `${this.baseUrl}/api/HRM/v5/course/create`,
+      clsPayload,
+      {
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        timeout: 30000,
+      },
+    );
+
+    return response.data;
+  }
+
+
   async upsertCourse(payload: any) {
     try {
 
-      const clsPayload = {
-        secretKey: process.env.CLOUDLMS_SECRET_KEY,
-        about: payload.about,
-        code: payload.code,
-        formOfStudy: payload.formOfStudy,
-        name: payload.name,
-        tag: payload.tag,
-        thumbnail: payload.thumbnail,
-        // topicId: payload.topicId,
-        videoUrl: payload.videoUrl,
-        credit: payload.credit,
-        users: payload.users
-      };
+      const code = payload.code?.trim();
 
-      console.log(
-        '➡️ Course Request:',
-        JSON.stringify(clsPayload, null, 2),
-      );
+      if (!code) {
+        throw new Error('Course code is required');
+      }
 
-      // 1. Create Course on CLS
-      const response = await axios.post(
-        'https://eapiv4.cloudlms.top/api/HRM/v5/course/create',
-        clsPayload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          timeout: 30000,
-        },
-      );
+      // Kiểm tra khóa học đã tồn tại chưa.
+      const existingCourse = await this.findCourseByCode(code);
 
+      if (existingCourse) {
+        this.logger.warn(
+          `Course already exists: ${code}. Skip creating.`,
+        );
+
+        return {
+          success: true,
+          action: 'SKIPPED',
+          message: 'Course already exists',
+          code,
+          course: existingCourse,
+        };
+      }
+
+
+    
+    // Chưa tồn tại thì thực hiện tạo mới.
+      const response = await this.createCourse({
+        ...payload,
+        code,
+      });
+
+      this.logger.log(`Course created successfully: ${code}`);
+
+      
       console.log('✅ course Response:', response.data);
 
       // 2. Get CourseId from CLS response
-      const courseId = response.data?.data;
+      const courseId = response.data;
       console.log('✅ course courseId:', courseId);
 
       if (!courseId) {
