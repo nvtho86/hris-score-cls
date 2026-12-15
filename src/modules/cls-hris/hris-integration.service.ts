@@ -7,7 +7,6 @@ import {
 } from '@nestjs/common';
 
 import { HttpService } from '@nestjs/axios';
-import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
 import { AxiosError } from 'axios';
 
@@ -19,87 +18,84 @@ export class HrisIntegrationService {
     HrisIntegrationService.name,
   );
 
+  // Sử dụng ENV theo convention hiện tại của project
+  private readonly baseUrl = process.env.DOMAIN_CLS_PROD;
+  private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY_PROD;
+
   constructor(
     private readonly httpService: HttpService,
-    private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
+  /**
+   * Get student results from CloudLMS
+   * Return data directly to HRIS
+   * No Database operations
+   */
   async getStudentResults(
     dto: GetStudentResultDto,
   ): Promise<any> {
 
-    // Bước 1: Lấy cấu hình CLS
-    const baseUrl = this.configService.get<string>(
-      'CLS_API_URL',
-    );
+    const params: Record<string, any> = {
+      secretKey: this.secretKey,
+      id: dto.id,
+    };
 
-    const secretKey = this.configService.get<string>(
-      'CLS_SECRET_KEY',
-    );
-
-    const timeout = Number(
-      this.configService.get<string>(
-        'CLS_API_TIMEOUT',
-      ) || 30000,
-    );
-
-    // Bước 2: Kiểm tra cấu hình
-    if (!baseUrl || !secretKey) {
-      throw new InternalServerErrorException(
-        'CLS configuration is missing',
-      );
+    // Chỉ truyền startDate nếu có giá trị
+    if (dto.startDate) {
+      params.startDate = dto.startDate;
     }
 
-    // Bước 3: Kiểm tra khoảng thời gian
-    if (dto.startDate > dto.endDate) {
-      throw new BadRequestException(
-        'startDate must be less than or equal to endDate',
-      );
+    // Chỉ truyền endDate nếu có giá trị
+    if (dto.endDate) {
+      params.endDate = dto.endDate;
     }
 
-    // Bước 4: Khởi tạo URL CLS
+    // 3. Build CLS API URL
     const url =
-      `${baseUrl}/api/HRM/course/get-student-result`;
+      `${this.baseUrl}/api/HRM/course/get-student-result`;
 
     try {
-      // Bước 5: Gọi API CLS
+      // 4. Call CLS API
+      this.logger.log(
+        `Getting student results from CLS. ID: ${dto.id}, ` +
+        `Date: ${dto.startDate} - ${dto.endDate}`,
+      );
+
+
+      console.log("================================")
+      console.log(url)
+      console.log("================================")
       const response = await firstValueFrom(
         this.httpService.get(url, {
-          params: {
-            secretKey,
-            id: dto.id,
-            startDate: dto.startDate,
-            endDate: dto.endDate,
-          },
-          headers: {
-            Accept: 'text/plain',
-          },
-          timeout,
-          responseType: 'text',
+          params
+          // headers: {
+          //   Accept: 'text/plain',
+          // },
+          // timeout: 30000,
+          // responseType: 'text',
         }),
       );
 
-      // Bước 6: Nhận dữ liệu CLS
+      // 5. Get response data from CLS
       const rawData = response.data;
 
-      // Bước 7: Parse JSON nếu CLS trả JSON dạng string
-      let result: unknown = rawData;
+      // 6. Parse JSON if response is JSON string
+      let result: any = rawData;
 
       if (typeof rawData === 'string') {
         try {
           result = JSON.parse(rawData);
         } catch {
-          // Không phải JSON thì giữ nguyên dữ liệu gốc
           result = rawData;
         }
       }
 
-      // Bước 8: Ghi log thành công
+      // 7. Log success
       this.logger.log(
-        `Get student results successfully. Course ID: ${dto.id}`,
+        'Successfully retrieved student results from CLS',
       );
 
-      // Bước 9: Trả trực tiếp dữ liệu về HRIS
+      // 8. Return data directly to HRIS
       return result;
 
     } catch (error) {
@@ -113,13 +109,12 @@ export class HrisIntegrationService {
       const axiosError = error as AxiosError;
 
       this.logger.error(
-        `CLS API error: ${axiosError.message}`,
+        `Get student results failed: ${axiosError.message}`,
       );
 
-      // Bước 10: Xử lý lỗi từ CLS
       if (axiosError.response) {
         throw new BadGatewayException(
-          'CLS API returned an error',
+          'CloudLMS API returned an error',
         );
       }
 
@@ -128,12 +123,12 @@ export class HrisIntegrationService {
         axiosError.code === 'ETIMEDOUT'
       ) {
         throw new BadGatewayException(
-          'CLS API request timeout',
+          'CloudLMS API request timeout',
         );
       }
 
       throw new BadGatewayException(
-        'Unable to connect to CLS API',
+        'Unable to connect to CloudLMS',
       );
     }
   }
