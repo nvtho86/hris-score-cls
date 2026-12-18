@@ -1,38 +1,17 @@
 
-import { Transform, Type } from 'class-transformer';
-import {
-  IsDateString,
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  Min,
-} from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class GetStudentResultDto {
-  // Course ID: bắt buộc
-  @IsNotEmpty()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  id: number;
 
-  // Start date: tùy chọn
+  @IsNotEmpty()
+  @IsString()
+  code: string;
+
   @IsOptional()
-  @Transform(({ value }) =>
-    typeof value === 'string' && value.trim() === ''
-      ? undefined
-      : value,
-  )
-  @IsDateString()
+  @IsString()
   startDate?: string;
 
-  // End date: tùy chọn
   @IsOptional()
-  @Transform(({ value }) =>
-    typeof value === 'string' && value.trim() === ''
-      ? undefined
-      : value,
-  )
-  @IsDateString()
+  @IsString()
   endDate?: string;
 }
