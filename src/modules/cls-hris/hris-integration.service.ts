@@ -12,6 +12,7 @@ import { firstValueFrom } from 'rxjs';
 import { AxiosError } from 'axios';
 
 import { GetStudentResultDto } from './dto/get-student-result.dto';
+import * as dotenv from 'dotenv';
 
 @Injectable()
 export class HrisIntegrationService {
@@ -78,6 +79,7 @@ export class HrisIntegrationService {
           },
           headers: {
             Accept: 'text/plain',
+            "Content-Type": 'application/json',
           },
           timeout: 30000,
         }),
