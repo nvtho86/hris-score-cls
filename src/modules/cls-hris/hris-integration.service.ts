@@ -229,43 +229,36 @@ export class HrisIntegrationService {
       // Return data directly to HRIS
       return result;
 
-    } catch (error) {
-      if (
-        error instanceof BadRequestException ||
-        error instanceof NotFoundException ||
-        error instanceof BadGatewayException
-      ) {
-        throw error;
-      }
-
+    } 
+    catch (error) {
       const axiosError = error as AxiosError;
-
+    
       this.logger.error(
-        `Get student results failed. Code: ${courseCode}. ` +
-        `Error: ${axiosError.message}`,
+        `Get student results failed. Code: ${courseCode}. Error: ${axiosError.message}`,
       );
-
-      if (
-        axiosError.code === 'ECONNABORTED' ||
-        axiosError.code === 'ETIMEDOUT'
-      ) {
-        throw new BadGatewayException(
-          'CloudLMS API request timeout',
-        );
-      }
-
-      if (axiosError.response) {
-        this.logger.error(
-          `CloudLMS response status: ${axiosError.response.status}`,
-        );
-
-        throw new BadGatewayException(
-          'CloudLMS API returned an error',
-        );
-      }
-
+    
+      this.logger.error(
+        `CloudLMS response status: ${axiosError.response?.status}`,
+      );
+    
+      this.logger.error(
+        `CloudLMS response data: ${JSON.stringify(
+          axiosError.response?.data,
+        )}`,
+      );
+    
+      this.logger.error(
+        `CloudLMS request URL: ${axiosError.config?.url}`,
+      );
+    
+      this.logger.error(
+        `CloudLMS request params: ${JSON.stringify(
+          axiosError.config?.params,
+        )}`,
+      );
+    
       throw new BadGatewayException(
-        'Unable to connect to CloudLMS',
+        'CloudLMS API returned an error',
       );
     }
   }
