@@ -16,7 +16,7 @@ export class LmsCourseService {
      */
   async findCourseByCode(code: string): Promise<any | null> {
     try {
-      // TODO: Thay bằng API thực tế của CLS
+     
       // API này cần hỗ trợ tìm khóa học theo code.
       const response = await axios.get(
         `${this.baseUrl}/api/HRM/course/get-list`,
@@ -35,11 +35,14 @@ export class LmsCourseService {
       const courses = response?.data || [];
 
 
-      return courses.find(
-        (course: any) =>
-          course.code?.trim().toLowerCase() ===
+      // Find course by code
+      const course = courses.find(
+        (item) =>
+          item.code?.trim().toLowerCase() ===
           code.trim().toLowerCase(),
-      ) || null;
+      );
+
+      return course ?? null;
 
     } catch (error) {
       this.logger.error(

@@ -3,10 +3,11 @@ import { Cron } from '@nestjs/schedule';
 import { KafkaProducer } from '../kafka/kafka.producer';
 import { hrisDb } from '../database/hris.db';
 import { v4 as uuid } from 'uuid';
-import axios from 'axios';
-import { HrisApiService } from '../common/http/hris-api.service';
+import { HrisApiService ,TraineeExternalType} from '../common/http/hris-api.service';
 import { LmsTopicService } from '../common/http/lms.topic.service';
-
+const payload = {
+  TraineeExternalType
+};
 
 @Injectable()
 export class HrisPoller implements OnModuleInit {
@@ -86,6 +87,36 @@ export class HrisPoller implements OnModuleInit {
     });
   }
 
+  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
+  // Sync data user HRIS->CLS
+  async pollUserCLS() {
+    const typeId = 2; // Thay bằng TypeId thực tế trên CLS
+
+    // 1. Call API HRIS
+    const response = await this.hrisApiService.post(
+       '/WebApi/api/Ext/GetListTraineeExternal',
+        payload,
+        TraineeExternalType.EXTERNAL,
+    );
+
+    // 2. Lấy danh sách dữ liệu HRIS
+    const users = response?.Result || [];
+
+    if (!users.length) {
+      console.log('[HRIS] No users to sync');
+      return;
+    }
+
+    await this.producer.emit('hris.user.updated', {
+      event_id: uuid(),
+      event_type: 'USER_UPDATED',
+      source: 'HRIS',
+      tenant_id: 'tenant_02',
+      occurred_at: new Date().toISOString(),
+      payload: users,
+    });
+  }
+
   @Cron('*/60 * * * * *') // chạy 30s 1 lần , 
   // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   async pollCourse() {
@@ -96,7 +127,8 @@ export class HrisPoller implements OnModuleInit {
     // 1. Call API HRIS
     const response = await this.hrisApiService.post(
       '/WebApi/api/Ext/GetListTraineeExternal',
-      null,
+      payload,
+        TraineeExternalType.INTERNAL,
     );
 
     // 2. Lấy danh sách dữ liệu HRIS
@@ -201,7 +233,8 @@ export class HrisPoller implements OnModuleInit {
     // 1. Call API HRIS
     const response = await this.hrisApiService.post(
       '/DataApi/api/Ext/GetListTraineeExternal',
-      null,
+      payload,
+      TraineeExternalType.INTERNAL,
     );
 
 
