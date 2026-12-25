@@ -165,19 +165,19 @@ export class KafkaConsumer implements OnModuleInit {
                                     // });
 
                                     console.log(
-                                        `[SYNC] ${user.Code} -> LMS START`,
+                                        `[SYNC] ${user.Code} -> user START`,
                                     );
                                     // SCORE -> LMS
                                     await this.lmsService.upsertUser(user);
                                     console.log(
-                                        `[SYNC] ${user.Code} -> LMS DONE`,
+                                        `[SYNC] ${user.Code} -> user DONE`,
                                     );
 
                                     success++;
 
                                 } catch (error: unknown) {
                                     console.error(
-                                        `[SYNC] ${user.Code} FAILED`,
+                                        `[SYNC user] ${user.Code} FAILED`,
                                         error,
                                     );
                                     failed++;
@@ -197,16 +197,17 @@ export class KafkaConsumer implements OnModuleInit {
                                 );
                             }
 
-                            await this.mailService.sendSyncMail({
-                                users,
-                                system: 'HRIS->SCORE, HRIS->LMS',
-                                total,
-                                success,
-                                failed,
-                                errors,
-                                to: ['tho.nv@svtech.com.vn'],
-                                cc: [''],
-                            });
+                            // Tạm không dùng
+                            // await this.mailService.sendSyncMail({
+                            //     users,
+                            //     system: 'HRIS->SCORE, HRIS->LMS',
+                            //     total,
+                            //     success,
+                            //     failed,
+                            //     errors,
+                            //     to: ['tho.nv@svtech.com.vn'],
+                            //     cc: [''],
+                            // });
 
 
                             break;

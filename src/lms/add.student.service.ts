@@ -5,7 +5,7 @@ import { Injectable, Logger } from '@nestjs/common';
 export class LmsStudentService {
   private readonly logger = new Logger(LmsStudentService.name);
 
-  private readonly baseUrl = process.env.DOMAIN_CLS_TEST;
+  private readonly baseUrl = process.env.DOMAIN_CLS;
   private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY;
 
   /**

@@ -5,7 +5,7 @@ import { LmsStudentService } from './add.student.service';
 @Injectable()
 export class LmsCourseService {
   private readonly logger = new Logger(LmsStudentService.name);
-  private readonly baseUrl = process.env.DOMAIN_CLS_TEST;
+  private readonly baseUrl = process.env.DOMAIN_CLS;
   private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY;
   constructor(
     private readonly lmsStudentService: LmsStudentService,
@@ -16,26 +16,33 @@ export class LmsCourseService {
      */
   async findCourseByCode(code: string): Promise<any | null> {
     try {
-      // TODO: Thay bằng API thực tế của CLS
+     
       // API này cần hỗ trợ tìm khóa học theo code.
       const response = await axios.get(
         `${this.baseUrl}/api/HRM/course/get-list`,
         {
           params: {
+            keyword: code,
             secretKey: this.secretKey,
-            code,
+          },
+          headers: {
+            accept: 'text/plain',
           },
           timeout: 30000,
         },
       );
 
-      const courses = response.data?.Result || [];
+      const courses = response?.data || [];
 
-      return courses.find(
-        (course: any) =>
-          course.Code?.trim().toLowerCase() ===
+
+      // Find course by code
+      const course = courses.find(
+        (item) =>
+          item.code?.trim().toLowerCase() ===
           code.trim().toLowerCase(),
-      ) || null;
+      );
+
+      return course ?? null;
 
     } catch (error) {
       this.logger.error(
@@ -111,8 +118,8 @@ export class LmsCourseService {
       }
 
 
-    
-    // Chưa tồn tại thì thực hiện tạo mới.
+
+      // Chưa tồn tại thì thực hiện tạo mới.
       const response = await this.createCourse({
         ...payload,
         code,
@@ -120,7 +127,7 @@ export class LmsCourseService {
 
       this.logger.log(`Course created successfully: ${code}`);
 
-      
+
       console.log('✅ course Response:', response.data);
 
       // 2. Get CourseId from CLS response

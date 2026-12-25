@@ -9,6 +9,13 @@ import {
 
 import axios, { AxiosRequestConfig, AxiosError } from 'axios';
 
+// Trainee External Type
+export enum TraineeExternalType {
+  INTERNAL = 0,
+  EXTERNAL = 1,
+  OTHER = 2,
+}
+
 @Injectable()
 export class HrisApiService {
   private readonly logger = new Logger(HrisApiService.name);
@@ -18,12 +25,12 @@ export class HrisApiService {
 
   async post<T = any>(
     endpoint: string,
-    payload: any = null,
+    payload: Record<string, any>,
+    traineeExternalType: TraineeExternalType = TraineeExternalType.OTHER,
     config?: AxiosRequestConfig,
   ): Promise<T> {
-    const url = `${this.baseUrl}${endpoint}`;
 
-    // Kiểm tra cấu hình môi trường
+    // Validate environment configuration
     if (!this.baseUrl) {
       throw new InternalServerErrorException(
         'HRIS_API_URL is not configured',
@@ -38,36 +45,35 @@ export class HrisApiService {
       );
     }
 
+    const url = `${this.baseUrl.replace(/\/$/, '')}/${endpoint.replace(/^\//, '')}`;
+
     try {
+      // Merge payload with TraineeExternalType
+      const requestPayload = {
+        ...payload,
+        TraineeExternalType: traineeExternalType,
+      };
+
+      // Request headers
       const headers = {
         ...config?.headers,
         'X-HRIS-Api-Key': this.apiKey,
         'Content-Type': 'application/json',
       };
 
-      this.logger.log(
-        `Calling HRIS API: ${url}`,
-      );
+      this.logger.log(`Calling HRIS API: ${url}`);
 
       this.logger.debug(
         `HRIS request headers: ${Object.keys(headers).join(', ')}`,
       );
 
-        this.logger.log(
-          `HRIS URL: ${url}`,
-        );
-
-        this.logger.log(
-          `HRIS API KEY EXISTS: ${!!this.apiKey}`,
-        );
-
-        this.logger.log(
-          `HRIS HEADERS: ${Object.keys(headers).join(', ')}`,
-        );
+      this.logger.debug(
+        `TraineeExternalType: ${traineeExternalType}`,
+      );
 
       const response = await axios.post<T>(
         url,
-        payload,
+        requestPayload,
         {
           ...config,
           headers,
@@ -84,26 +90,17 @@ export class HrisApiService {
     } catch (error) {
       const axiosError = error as AxiosError;
 
-      this.logger.error(
-        `HRIS API Error: ${endpoint}`,
-      );
-
-      this.logger.error(
-        `URL: ${url}`,
-      );
-
+      this.logger.error(`HRIS API Error: ${endpoint}`);
+      this.logger.error(`URL: ${url}`);
       this.logger.error(
         `Status: ${axiosError.response?.status ?? 'NO RESPONSE'}`,
       );
-
       this.logger.error(
         `Response: ${JSON.stringify(axiosError.response?.data)}`,
       );
+      this.logger.error(`Error: ${axiosError.message}`);
 
-      this.logger.error(
-        `Error: ${axiosError.message}`,
-      );
-
+      // HRIS returned an error response
       if (axiosError.response) {
         const responseData = axiosError.response.data;
 
@@ -116,6 +113,7 @@ export class HrisApiService {
         );
       }
 
+      // Connection timeout / network error
       if (axiosError.request) {
         throw new ServiceUnavailableException(
           'Cannot connect to HRIS API',
