@@ -55,11 +55,11 @@ export class LmsService {
         datas: [
           {
             email: payload.Email,
-            firstName: this.getFirstName(payload.FullName),
-            lastName: this.getLastName(payload.FullName),
-            code: payload.Code,
-            userName: this.getUsernameFromEmail(payload.Email),
-            gender: true,
+            firstName: payload.FirstName,
+            lastName:payload.LastName,
+            code: payload.EmployeeCode,
+            userName: payload.UserName,
+            gender: payload.Gender=="Nam"? true: false,
             phoneNumber: payload.Phone || '',
             userType: 'Học viên',
             isAssignCourse: true,
@@ -72,8 +72,8 @@ export class LmsService {
               },
             ],
             groups: ['ONBOARDING'], // Onboarding
-            statusId: payload.IsResigned==0?2:5, // 1: Đang chờ duyệt, 2 Hoạt động, 3 Không hoạt động, 4 Đã xóa, 5 Đã nghỉ
-            createdDate: new Date().toISOString(),
+            statusId: payload.EmployeeExternalStatus=="Nghỉ việc"?5:2, // 1: Đang chờ duyệt, 2 Hoạt động, 3 Không hoạt động, 4 Đã xóa, 5 Đã nghỉ
+            // createdDate: new Date().toISOString(),
           },
         ],
       };

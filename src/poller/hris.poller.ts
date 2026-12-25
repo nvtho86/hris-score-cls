@@ -62,33 +62,34 @@ export class HrisPoller implements OnModuleInit {
   }
 
   // @Cron('*/30 * * * * *') // chạy 30s 1 lần , 
-  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
-  async pollUserScore() {
-    const result = await hrisDb.request().query(`
-      SELECT * FROM Staff
-      WHERE ModifiedDate > DATEADD(second, -30, GETDATE()) ;
-    `);
-    // WHERE ModifiedDate >= DATEADD(day, -1, GETDATE()) chạy lúc 18h mỗi ngày
-    // AND EndDate IS NULL and EndDate >= '2025-01-01'
-    const users = result.recordset;
+  // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
+  // async pollUserScore() {
+  //   const result = await hrisDb.request().query(`
+  //     SELECT * FROM Staff
+  //     WHERE ModifiedDate > DATEADD(second, -30, GETDATE()) ;
+  //   `);
+  //   // WHERE ModifiedDate >= DATEADD(day, -1, GETDATE()) chạy lúc 18h mỗi ngày
+  //   // AND EndDate IS NULL and EndDate >= '2025-01-01'
+  //   const users = result.recordset;
 
-    if (!users.length) {
-      console.log('[HRIS] No users to sync');
-      return;
-    }
+  //   if (!users.length) {
+  //     console.log('[HRIS] No users to sync');
+  //     return;
+  //   }
 
-    await this.producer.emit('hris.user.updated', {
-      event_id: uuid(),
-      event_type: 'USER_UPDATED',
-      source: 'HRIS',
-      tenant_id: 'tenant_02',
-      occurred_at: new Date().toISOString(),
-      payload: users,
-    });
-  }
+  //   await this.producer.emit('hris.user.updated', {
+  //     event_id: uuid(),
+  //     event_type: 'USER_UPDATED',
+  //     source: 'HRIS',
+  //     tenant_id: 'tenant_02',
+  //     occurred_at: new Date().toISOString(),
+  //     payload: users,
+  //   });
+  // }
 
-  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   // Sync data user HRIS->CLS
+  @Cron('*/30 * * * * *')
+  // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   async pollUserCLS() {
     const typeId = 2; // Thay bằng TypeId thực tế trên CLS
 
@@ -96,7 +97,7 @@ export class HrisPoller implements OnModuleInit {
     const response = await this.hrisApiService.post(
        '/WebApi/api/Ext/GetListTraineeExternal',
         payload,
-        TraineeExternalType.EXTERNAL,
+        TraineeExternalType.INTERNAL,
     );
 
     // 2. Lấy danh sách dữ liệu HRIS
@@ -117,8 +118,8 @@ export class HrisPoller implements OnModuleInit {
     });
   }
 
-  @Cron('*/60 * * * * *') // chạy 30s 1 lần , 
-  // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
+  // @Cron('*/60 * * * * *') // chạy 30s 1 lần , 
+  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   async pollCourse() {
 
 
