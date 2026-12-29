@@ -50,7 +50,7 @@ export class LmsService {
      
       const org = this.buildOrg(payload);
       const clsPayload = {
-        // secretKey: '4ad8g95ba4b98ac37a1c71a74sa9a67a',
+        // secretKey: '4ad8g95ba4b98ac37a1c71a74sa9a67a', // moi truong prod 
         SecretKey: '6ec8g95hs4b98ac54a1c71a74sa9e45d', // moi truong test 
         datas: [
           {
@@ -79,7 +79,7 @@ export class LmsService {
       };
 
       console.log(
-        '➡️ LMS Request:',
+        '➡️ User LMS Request:',
         JSON.stringify(clsPayload, null, 2),
       );
 

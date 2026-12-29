@@ -11,7 +11,7 @@ export class ClsApiService {
   async getTrainingResult() {
     const response = await firstValueFrom(
       this.httpService.get(
-        process.env.DOMAIN_CLS+'/api/HRM/course/get-list?secretKey='+process.env.SECRET_KEY_CLS,
+        process.env.DOMAIN_CLS_PROD+'/api/HRM/course/get-list?secretKey='+process.env.CLOUDLMS_SECRET_KEY_PROD,
       ),
     );
 
@@ -21,7 +21,7 @@ export class ClsApiService {
   async getTrainingStudentResult() {
     const response = await firstValueFrom(
       this.httpService.get(
-        process.env.DOMAIN_CLS+'/api/HRM/course/get-student-result?id=65536&secretKey='+process.env.SECRET_KEY_CLS,
+        process.env.DOMAIN_CLS_PROD+'/api/HRM/course/get-student-result?id=65536&secretKey='+process.env.CLOUDLMS_SECRET_KEY_PROD,
       ),
     );
 

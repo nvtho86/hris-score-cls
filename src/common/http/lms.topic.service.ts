@@ -5,8 +5,8 @@ import { Injectable, Logger } from '@nestjs/common';
 export class LmsTopicService {
   private readonly logger = new Logger(LmsTopicService.name);
 
-  private readonly baseUrl = process.env.DOMAIN_CLS;
-  private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY;
+  private readonly baseUrl = process.env.DOMAIN_CLS_PROD;
+  private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY_PROD;
 
   /**
    * Get Common Topic by TypeId

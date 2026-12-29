@@ -20,7 +20,7 @@ export class LmsRouteService {
 
       console.log(
         '➡️ LMS route Request:',
-        // JSON.stringify(clsPayload, null, 2),
+        JSON.stringify(clsPayload, null, 2),
       );
 
       const response = await axios.post(

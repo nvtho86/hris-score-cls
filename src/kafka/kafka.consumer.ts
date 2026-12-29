@@ -86,6 +86,7 @@ export class KafkaConsumer implements OnModuleInit {
                             await handleTrainingClassResult(event);
                             break;
 
+                        // Course hris -> CLS
                         case 'hris.course.updated':
                             const courses = Array.isArray(event.payload)
                                 ? event.payload
@@ -113,6 +114,7 @@ export class KafkaConsumer implements OnModuleInit {
                             
                             break;
 
+                        // Route hris -> CLS
                         case 'hris.route.updated':
                             const routes = Array.isArray(event.payload)
                                 ? event.payload
@@ -122,12 +124,12 @@ export class KafkaConsumer implements OnModuleInit {
 
                                 try {
                                     console.log(
-                                        `[SYNC] ${route.Code} -> LMS START`,
+                                        `[SYNC] ${route.Code} -> route START`,
                                     );
-                                    // SCORE -> LMS
+                                    //Route HRIS -> LMS
                                     await this.routeService.upsertRoute(route);
                                     console.log(
-                                        `[SYNC] ${route.Code} -> LMS DONE`,
+                                        `[SYNC] ${route.Code} -> route DONE`,
                                     );
 
                                 } catch (error: unknown) {
@@ -139,7 +141,8 @@ export class KafkaConsumer implements OnModuleInit {
                             }
 
                             break;
-
+                        
+                        // User hris -> CLS
                         case 'hris.user.updated': {
                             const users = Array.isArray(event.payload)
                                 ? event.payload
@@ -167,8 +170,8 @@ export class KafkaConsumer implements OnModuleInit {
                                     console.log(
                                         `[SYNC] ${user.Code} -> user START`,
                                     );
-                                    // SCORE -> LMS
-                                    await this.lmsService.upsertUser(user);
+                                    // User Hris -> LMS
+                                    // await this.lmsService.upsertUser(user);
                                     console.log(
                                         `[SYNC] ${user.Code} -> user DONE`,
                                     );
