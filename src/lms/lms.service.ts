@@ -3,6 +3,10 @@ import axios from 'axios';
 
 @Injectable()
 export class LmsService {
+  private readonly baseUrl = process.env.DOMAIN_CLS_PROD;
+  private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY_PROD;
+
+
   private getFirstName(fullName: string): string {
     if (!fullName) return '';
     const arr = fullName.trim().split(/\s+/);
@@ -44,6 +48,45 @@ export class LmsService {
       parentOrgCode,
     };
   }
+
+  /**
+     * 1. Kiểm tra employee đã tồn tại trên CLS chưa.
+     */
+   async findEmployeeByEmail(email: string): Promise<any | null> {
+    try {
+     
+      // API này cần hỗ trợ tìm khóa học theo code.
+      const response = await axios.get(
+        `${this.baseUrl}/api/hrm/user/get-list-information`,
+        {
+          params: {
+            keyword: email,
+            secretKey: this.secretKey,
+          },
+          headers: {
+            accept: 'text/plain',
+          },
+          timeout: 30000,
+        },
+      );
+
+      const Employees = response?.data?.data?.pageLists || [];
+
+      // Find Employee by email
+      const Employee = Employees.find(
+        (item) =>
+          item.email?.trim().toLowerCase() ===
+          email.trim().toLowerCase(),
+      );
+      return Employee ?? null;
+
+    } catch (error) {
+      console.log(error)
+
+      // Không được coi lỗi API là khóa học chưa tồn tại.
+      throw error;
+    }
+  }
  
   async upsertUser(payload: any) {
     try {
@@ -51,7 +94,7 @@ export class LmsService {
       const org = this.buildOrg(payload);
       const clsPayload = {
         // secretKey: '4ad8g95ba4b98ac37a1c71a74sa9a67a', // moi truong prod 
-        SecretKey: '6ec8g95hs4b98ac54a1c71a74sa9e45d', // moi truong test 
+        SecretKey: this.secretKey, //'6ec8g95hs4b98ac54a1c71a74sa9e45d', // moi truong test 
         datas: [
           {
             email: payload.Email,
@@ -62,7 +105,7 @@ export class LmsService {
             gender: payload.Gender=="Nam"? true: false,
             phoneNumber: payload.Phone || '',
             userType: 'Học viên',
-            isAssignCourse: true,
+            isAssignEmployee: true,
             isAssignTraining: true,
             orgs: [
               {
@@ -82,15 +125,28 @@ export class LmsService {
         '➡️ User LMS Request:',
         JSON.stringify(clsPayload, null, 2),
       );
-
-      const response = await axios.post(
-        'https://eapiv4.cloudlms.top/api/HRM/user/add-list',
-        clsPayload,
-      );
-
-      console.log('✅ LMS Response:', response.data);
-
-      return response.data;
+      // Kiểm tra Employee đã tồn tại chưa.
+      const existingEmployee = await this.findEmployeeByEmail(payload.Email);
+    
+      // Case 1: Chưa tồn tại -> Thêm mới
+      // Case 2: Đã tồn tại, HRIS báo nghỉ việc, CLS vẫn đang hoạt động -> Update
+      if (
+        !existingEmployee ||
+        (
+          payload.EmployeeExternalStatus === 'Nghỉ việc' &&
+          existingEmployee.statusId === 2
+        )
+      ) {
+        const response = await axios.post(
+          `${this.baseUrl}/api/HRM/user/add-list`,
+          clsPayload,
+        );
+      
+        console.log('✅ LMS Response:', response.data);
+      
+        return response.data;
+      }
+      
     } catch (error) {
       console.error(
         '❌ LMS Error:',

@@ -171,7 +171,7 @@ export class KafkaConsumer implements OnModuleInit {
                                         `[SYNC] ${user.Code} -> user START`,
                                     );
                                     // User Hris -> LMS
-                                    // await this.lmsService.upsertUser(user);
+                                    await this.lmsService.upsertUser(user);
                                     console.log(
                                         `[SYNC] ${user.Code} -> user DONE`,
                                     );

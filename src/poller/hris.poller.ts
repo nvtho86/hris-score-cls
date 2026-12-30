@@ -196,8 +196,8 @@ export class HrisPoller implements OnModuleInit {
   }
 
   // Sync data user HRIS->CLS
-  // @Cron('*/30 * * * * *')
-  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
+  @Cron('*/30 * * * * *')
+  // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   async pollUserCLS() {
     const typeId = 2; // Thay bằng TypeId thực tế trên CLS
 
@@ -216,18 +216,18 @@ export class HrisPoller implements OnModuleInit {
       return;
     }
 
-    // await this.producer.emit('hris.user.updated', {
-    //   event_id: uuid(),
-    //   event_type: 'USER_UPDATED',
-    //   source: 'HRIS',
-    //   tenant_id: 'tenant_02',
-    //   occurred_at: new Date().toISOString(),
-    //   payload: users,
-    // });
+    await this.producer.emit('hris.user.updated', {
+      event_id: uuid(),
+      event_type: 'USER_UPDATED',
+      source: 'HRIS',
+      tenant_id: 'tenant_02',
+      occurred_at: new Date().toISOString(),
+      payload: users,
+    });
   }
 
-  // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
-  @Cron('*/30 * * * * *') // chạy 30s 1 lần , 
+  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
+  // @Cron('*/30 * * * * *') // chạy 30s 1 lần , 
   async pollCourse() {
 
     // 1. Call API HRIS
