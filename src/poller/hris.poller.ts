@@ -133,10 +133,10 @@ export class HrisPoller implements OnModuleInit {
 
     // 4. Lấy danh sách Route hiện tại từ CLS
     const clsResponse = await axios.get(
-      `${process.env.DOMAIN_CLS_PROD}/api/Hrm/training-route/list`,
+      `${process.env.DOMAIN_HRIS_CLS}/api/Hrm/training-route/list`,
       {
         params: {
-          SecretKey: process.env.CLOUDLMS_SECRET_KEY_PROD,
+          SecretKey: process.env.HRIS_CLS_SECRET_KEY,
         },
         timeout: 30000,
       },
@@ -196,8 +196,8 @@ export class HrisPoller implements OnModuleInit {
   }
 
   // Sync data user HRIS->CLS
-  @Cron('*/30 * * * * *')
-  // @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
+  // @Cron('*/30 * * * * *')
+  @Cron('0 5 18 * * *') // chạy lúc 18h 1 lần mỗi ngày
   async pollUserCLS() {
     const typeId = 2; // Thay bằng TypeId thực tế trên CLS
 

@@ -5,8 +5,8 @@ import { LmsStudentService } from './add.student.service';
 @Injectable()
 export class LmsCourseService {
   private readonly logger = new Logger(LmsStudentService.name);
-  private readonly baseUrl = process.env.DOMAIN_CLS_PROD;
-  private readonly secretKey = process.env.CLOUDLMS_SECRET_KEY_PROD;
+  private readonly baseUrl = process.env.DOMAIN_HRIS_CLS;
+  private readonly secretKey = process.env.HRIS_CLS_SECRET_KEY;
   constructor(
     private readonly lmsStudentService: LmsStudentService,
   ) { }

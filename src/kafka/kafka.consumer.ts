@@ -152,11 +152,13 @@ export class KafkaConsumer implements OnModuleInit {
                             let success = 0;
                             let failed = 0;
                             const errors: string[] = [];
-
+                            console.log('======================User COde=======================')
+                            console.log(`User COde:`+event.payload)
+                            console.log('=======================User COde======================')
                             for (const [index, user] of users.entries()) {
                                 console.log(
                                     `[SYNC] ${index + 1}/${users.length} START`,
-                                    user.Code,
+                                    user.EmployeeCode,
                                 );
 
                                 try {
@@ -168,19 +170,19 @@ export class KafkaConsumer implements OnModuleInit {
                                     // });
 
                                     console.log(
-                                        `[SYNC] ${user.Code} -> user START`,
+                                        `[SYNC] ${user.EmployeeCode} -> user START`,
                                     );
                                     // User Hris -> LMS
                                     await this.lmsService.upsertUser(user);
                                     console.log(
-                                        `[SYNC] ${user.Code} -> user DONE`,
+                                        `[SYNC] ${user.EmployeeCode} -> user DONE`,
                                     );
 
                                     success++;
 
                                 } catch (error: unknown) {
                                     console.error(
-                                        `[SYNC user] ${user.Code} FAILED`,
+                                        `[SYNC user] ${user.EmployeeCode} FAILED`,
                                         error,
                                     );
                                     failed++;
@@ -191,12 +193,12 @@ export class KafkaConsumer implements OnModuleInit {
                                             : String(error);
 
                                     errors.push(
-                                        `${user.code || user.email || 'Unknown user'}: ${errorMessage}`,
+                                        `${user.EmployeeCode || user.Email || 'Unknown user'}: ${errorMessage}`,
                                     );
                                 }
                                 console.log(
                                     `[SYNC] ${index + 1}/${users.length} END`,
-                                    user.Code,
+                                    user.EmployeeCode,
                                 );
                             }
 
